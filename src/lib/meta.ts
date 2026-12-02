@@ -5,6 +5,7 @@ import {
   Cookie,
   CupSoda,
   Drumstick,
+  Dumbbell,
   Moon,
   Salad,
   Sandwich,
@@ -34,6 +35,7 @@ export const CATEGORY_ICON: Record<string, LucideIcon> = {
   Fruits: Apple,
   Sweets: CakeSlice,
   "Drinks & dairy": CupSoda,
+  "Protein & supplements": Dumbbell,
   Other: Utensils,
 };
 

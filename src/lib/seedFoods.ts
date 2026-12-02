@@ -333,7 +333,7 @@ function slug(name: string): string {
 }
 
 /** Bump when adding foods; existing accounts receive only the newer ones. */
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 
 
 /** Seed version that introduced each nutrient; older accounts get them backfilled. */
@@ -385,7 +385,70 @@ const YOGURT_ROWS: Row[] = [
 
 const tag = (rows: Row[], version: number, estimated = true) => rows.map((row) => ({ row, version, estimated }));
 
-export const SEED_FOODS: (Food & { seedVersion: number })[] = [
+/** Label values given per serving, converted to per 100 g (one decimal). */
+function per100(servingG: number, v: Required<Macros>): Required<Macros> {
+  const k = 100 / servingG;
+  const r = (n: number) => Math.round(n * k * 10) / 10;
+  return {
+    calories: Math.round(v.calories * k),
+    protein: r(v.protein),
+    carbs: r(v.carbs),
+    fat: r(v.fat),
+    sugar: r(v.sugar),
+    fiber: r(v.fiber),
+    addedSugar: r(v.addedSugar),
+  };
+}
+
+/**
+ * Branded protein powders, copied from the products' nutrition labels (not
+ * estimates). Values are for the named flavour; other flavours differ slightly.
+ * The EU labels do not list fibre or added sugar, so those are 0 here.
+ */
+const BRANDED_FOODS: (Food & { seedVersion: number })[] = [
+  {
+    id: "br-applied-nutrition-critical-whey-chocolate-milkshake",
+    name: "Critical Whey, Chocolate Milkshake",
+    brand: "Applied Nutrition",
+    aliases: ["protein", "whey", "shake", "protein powder", "applied nutrition", "critical whey"],
+    category: "Protein & supplements",
+    // Label, per 100 g: 369 kcal, fat 3.7 g, carbohydrate 12.5 g (of which sugars 10.2 g), protein 71.5 g
+    per100g: { calories: 369, protein: 71.5, carbs: 12.5, fat: 3.7, sugar: 10.2, fiber: 0, addedSugar: 0 },
+    portions: [{ label: "scoop", grams: 33 }],
+    estimated: false,
+    source: "seed",
+    seedVersion: 8,
+  },
+  {
+    id: "br-applied-nutrition-diet-whey-chocolate-dessert",
+    name: "Diet Whey, Chocolate Dessert",
+    brand: "Applied Nutrition",
+    aliases: ["protein", "whey", "shake", "protein powder", "applied nutrition", "diet whey", "diet protein"],
+    category: "Protein & supplements",
+    // Label, per 100 g: 405 kcal, fat 7.67 g, carbohydrate 4.06 g (of which sugars 3.6 g), protein 80 g
+    per100g: { calories: 405, protein: 80, carbs: 4.06, fat: 7.67, sugar: 3.6, fiber: 0, addedSugar: 0 },
+    portions: [{ label: "scoop", grams: 25 }],
+    estimated: false,
+    source: "seed",
+    seedVersion: 8,
+  },
+  {
+    id: "br-muscletech-nitro-tech-ripped-chocolate-fudge-brownie",
+    name: "Nitro-Tech Ripped, Chocolate Fudge Brownie",
+    brand: "MuscleTech",
+    aliases: ["protein", "whey", "shake", "protein powder", "muscletech", "nitrotech", "nitro tech"],
+    category: "Protein & supplements",
+    // US label, per 43 g scoop: 150 kcal, fat 2.5 g, carbohydrate 3 g, fibre <1 g (taken as 0.5 g),
+    // total sugars 2 g, protein 30 g. No added sugars listed.
+    per100g: per100(43, { calories: 150, protein: 30, carbs: 3, fat: 2.5, sugar: 2, fiber: 0.5, addedSugar: 0 }),
+    portions: [{ label: "scoop", grams: 43 }],
+    estimated: false,
+    source: "seed",
+    seedVersion: 8,
+  },
+];
+
+const ROW_FOODS: (Food & { seedVersion: number })[] = [
   ...tag(ROWS, 1),
   ...tag(MORE_ROWS, 2),
   ...tag(YOGURT_ROWS, 4, false),
@@ -409,3 +472,5 @@ export const SEED_FOODS: (Food & { seedVersion: number })[] = [
   source: "seed",
   seedVersion: version,
 }));
+
+export const SEED_FOODS: (Food & { seedVersion: number })[] = [...ROW_FOODS, ...BRANDED_FOODS];

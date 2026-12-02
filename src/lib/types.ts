@@ -45,6 +45,7 @@ export const FOOD_CATEGORIES = [
   "Fruits",
   "Sweets",
   "Drinks & dairy",
+  "Protein & supplements",
   "Other",
 ] as const;
 
